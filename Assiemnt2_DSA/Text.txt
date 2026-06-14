@@ -1,0 +1,162 @@
+#include <iostream>
+#include <vector>
+#include <string>
+using namespace std;
+
+// ============================================================
+//   Patient
+// ============================================================
+class Patient {
+public:
+    string name;
+    int    age;
+    string condition;
+    int    priority;
+
+    static int getPriority(const string& cond) {
+        if (cond == "critical") return 3;
+        if (cond == "urgent")   return 2;
+        return 1;
+    }
+
+    Patient(const string& n, int a, const string& cond)
+        : name(n), age(a), condition(cond), priority(getPriority(cond)) {
+    }
+};
+
+// ============================================================
+//   PriorityQueue 
+// ============================================================
+class PriorityQueue {
+private:
+    vector<Patient> patients;
+
+    void sortByPriority() {
+        int n = patients.size();
+        for (int i = 1; i < n; i++) {
+            Patient key = patients[i];
+            int j = i - 1;
+            while (j >= 0 && patients[j].priority < key.priority) {
+                patients[j + 1] = patients[j];
+                j--;
+            }
+            patients[j + 1] = key;
+        }
+    }
+
+public:
+
+    // ----------------------------------------------------------
+    // 1. add_patient
+    // ----------------------------------------------------------
+    void add_patient(const string& name, int age, const string& condition) {
+        Patient p(name, age, condition);
+        patients.push_back(p);
+        sortByPriority();
+        cout << "Patient " << name << " added to the queue." << endl;
+    }
+
+    // ----------------------------------------------------------
+    // 2. process_patient
+    // ----------------------------------------------------------
+    void process_patient() {
+        if (patients.empty()) {
+            cout << "Queue is empty. No patients to process." << endl;
+            return;
+        }
+
+        Patient top = patients[0];
+        patients.erase(patients.begin());
+
+        cout << "Processing patient..." << endl;
+        cout << "Processing patient: " << top.name
+            << " (Priority: " << top.priority << ")" << endl;
+
+        display_queue();
+    }
+
+    // ----------------------------------------------------------
+    // 3. update_patient
+    // ----------------------------------------------------------
+    void update_patient(const string& name, const string& newCondition) {
+        for (Patient& p : patients) {
+            if (p.name == name) {
+                int newPriority = Patient::getPriority(newCondition);
+
+                if (newPriority == p.priority) {
+                    cout << "Patient " << name << " already has the same priority. No changes made." << endl;
+                }
+                else {
+                    p.condition = newCondition;
+                    p.priority = newPriority;
+                    sortByPriority();
+                    cout << "Priority/Condition of patient " << name
+                        << " updated to " << newCondition << endl;
+                    display_queue();
+                }
+                return;
+            }
+        }
+        cout << "Patient " << name << " not found in the queue." << endl;
+    }
+
+    // ----------------------------------------------------------
+    // 4. display_queue
+    // ----------------------------------------------------------
+    void display_queue() {
+        if (patients.empty()) {
+            cout << "Queue is empty." << endl;
+            return;
+        }
+        cout << "Current Patients in the Queue:" << endl;
+        for (const Patient& p : patients) {
+            cout << "Name: " << p.name
+                << ", Age: " << p.age
+                << ", Condition: " << p.condition
+                << ", Priority: " << p.priority << endl;
+        }
+    }
+
+    // ----------------------------------------------------------
+    // 5. queue_size
+    // ----------------------------------------------------------
+    int queue_size() {
+        return patients.size();
+    }
+
+    // ----------------------------------------------------------
+    // 6. frontName
+    // ----------------------------------------------------------
+    string frontName() {
+        if (patients.empty()) {
+            throw string("Error: Queue is empty!");
+        }
+        return patients[0].name;
+    }
+};
+
+// ============================================================
+//  main
+// ============================================================
+//int main() {
+//    PriorityQueue pq;
+//
+//    pq.add_patient("Ahmed", 35, "critical");
+//    pq.add_patient("Mazen", 45, "urgent");
+//    pq.add_patient("Omar", 25, "normal");
+//
+//    try {
+//        cout << "Front Patient Name: " << pq.frontName() << endl;
+//    }
+//    catch (const string& e) {
+//        cout << e << endl;
+//    }
+//
+//    pq.display_queue();
+//    pq.process_patient();
+//    pq.add_patient("Ahmed", 35, "normal");
+//    pq.update_patient("Ahmed", "urgent");
+//    cout << "Queue size: " << pq.queue_size() << endl;
+//
+//    return 0;
+//}
